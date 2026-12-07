@@ -1,0 +1,85 @@
+{
+  "main": {
+    "prefix": "main",
+    "body": [
+      "public static void main(String[] args) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "public static void main"
+  },
+  "sysout": {
+    "prefix": "sout",
+    "body": [
+      "System.out.println($0);"
+    ],
+    "description": "System.out.println"
+  },
+  "syserr": {
+    "prefix": "serr",
+    "body": [
+      "System.err.println($0);"
+    ],
+    "description": "System.err.println"
+  },
+  "class": {
+    "prefix": "class",
+    "body": [
+      "public class ${1:Name} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "public class"
+  },
+  "interface": {
+    "prefix": "interface",
+    "body": [
+      "public interface ${1:Name} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "public interface"
+  },
+  "fori": {
+    "prefix": "fori",
+    "body": [
+      "for (int ${1:i} = 0; ${1:i} < ${2:n}; ${1:i}++) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "for index loop"
+  },
+  "foreach": {
+    "prefix": "foreach",
+    "body": [
+      "for (${1:Type} ${2:item} : ${3:collection}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "enhanced for loop"
+  },
+  "try": {
+    "prefix": "try",
+    "body": [
+      "try {",
+      "\t$1",
+      "} catch (${2:Exception} ${3:e}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "try / catch"
+  },
+  "tryf": {
+    "prefix": "tryf",
+    "body": [
+      "try {",
+      "\t$1",
+      "} catch (${2:Exception} ${3:e}) {",
+      "\t$4",
+      "} finally {",
+      "\t$0",
+      "}"
+    ],
+    "description": "try / catch / finally"
+  }
+}

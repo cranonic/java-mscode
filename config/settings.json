@@ -1,0 +1,182 @@
+{
+  "java.enabled": {
+    "title": "Enable Java Language Features",
+    "type": "boolean",
+    "default": true,
+    "description": "Enable IntelliSense, diagnostics, and navigation via Eclipse JDT Language Server."
+  },
+  "lsp.java.enabled": {
+    "title": "Enable Java LSP",
+    "type": "boolean",
+    "default": true,
+    "description": "Master switch for the Java language server connection."
+  },
+  "java.jdt.ls.java.home": {
+    "title": "Java Home",
+    "type": "string",
+    "default": "",
+    "description": "Path to JDK used by JDT LS (leave empty to auto-detect $PREFIX/lib/jvm)."
+  },
+  "java.jdt.ls.vmargs": {
+    "title": "JDT LS VM Arguments",
+    "type": "string",
+    "default": "-XX:+UseParallelGC -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -Dsun.zip.disableMemoryMapping=true -Xmx768m -Xms64m",
+    "description": "Extra JVM arguments for the language server process (keep -Xmx modest on Android)."
+  },
+  "java.configuration.runtimes": {
+    "title": "Java Runtimes",
+    "type": "string",
+    "default": "",
+    "description": "Optional JSON array of {name, path, default} runtime entries (advanced)."
+  },
+  "java.errors.incompleteClasspath.severity": {
+    "title": "Incomplete Classpath Severity",
+    "type": "select",
+    "default": "warning",
+    "enum": ["ignore", "info", "warning", "error"],
+    "description": "Severity when project classpath is incomplete."
+  },
+  "java.completion.enabled": {
+    "title": "Code Completion",
+    "type": "boolean",
+    "default": true,
+    "description": "Enable Java completion suggestions."
+  },
+  "java.completion.guessMethodArguments": {
+    "title": "Guess Method Arguments",
+    "type": "boolean",
+    "default": true,
+    "description": "Suggest likely argument names/types in completions."
+  },
+  "java.completion.importOrder": {
+    "title": "Import Order",
+    "type": "string",
+    "default": "java,javax,org,com",
+    "description": "Comma-separated import group order."
+  },
+  "java.signatureHelp.enabled": {
+    "title": "Signature Help",
+    "type": "boolean",
+    "default": true,
+    "description": "Show parameter hints while typing method calls."
+  },
+  "java.hover.enabled": {
+    "title": "Hover",
+    "type": "boolean",
+    "default": true,
+    "description": "Show type and documentation on hover."
+  },
+  "java.inlayHints.enabled": {
+    "title": "Inlay Hints",
+    "type": "boolean",
+    "default": true,
+    "description": "Show inlay parameter / type hints from JDT LS."
+  },
+  "java.inlayHints.parameterNames.enabled": {
+    "title": "Parameter Name Hints",
+    "type": "select",
+    "default": "literals",
+    "enum": ["none", "literals", "all"],
+    "description": "When to show parameter name inlay hints."
+  },
+  "java.format.enabled": {
+    "title": "Format on Save / Provider",
+    "type": "boolean",
+    "default": true,
+    "description": "Enable JDT LS document formatting."
+  },
+  "java.saveActions.organizeImports": {
+    "title": "Organize Imports on Save",
+    "type": "boolean",
+    "default": false,
+    "description": "Organize imports when saving a Java file."
+  },
+  "java.sources.organizeImports.starThreshold": {
+    "title": "Star Import Threshold",
+    "type": "number",
+    "default": 99,
+    "description": "Use star imports when import count exceeds this value."
+  },
+  "java.autobuild.enabled": {
+    "title": "Autobuild",
+    "type": "boolean",
+    "default": true,
+    "description": "Automatically build workspace after changes."
+  },
+  "java.maxConcurrentBuilds": {
+    "title": "Max Concurrent Builds",
+    "type": "number",
+    "default": 1,
+    "description": "Limit parallel builds (keep 1 on mobile)."
+  },
+  "java.project.importOnFirstTimeStartup": {
+    "title": "Import Project on First Startup",
+    "type": "select",
+    "default": "automatic",
+    "enum": ["disabled", "interactive", "automatic"],
+    "description": "How to import Maven/Gradle projects the first time a folder opens."
+  },
+  "java.import.maven.enabled": {
+    "title": "Maven Import",
+    "type": "boolean",
+    "default": true,
+    "description": "Import Maven projects (pom.xml)."
+  },
+  "java.import.gradle.enabled": {
+    "title": "Gradle Import",
+    "type": "boolean",
+    "default": true,
+    "description": "Import Gradle projects."
+  },
+  "java.configuration.updateBuildConfiguration": {
+    "title": "Update Build Configuration",
+    "type": "select",
+    "default": "automatic",
+    "enum": ["disabled", "interactive", "automatic"],
+    "description": "When to refresh project configuration after build file changes."
+  },
+  "java.references.includeAccessors": {
+    "title": "References Include Accessors",
+    "type": "boolean",
+    "default": true,
+    "description": "Include getters/setters when finding references."
+  },
+  "java.symbols.includeSourceMethodDeclarations": {
+    "title": "Symbols Include Method Declarations",
+    "type": "boolean",
+    "default": true,
+    "description": "Include method declarations in document/workspace symbols."
+  },
+  "java.implementationsCodeLens.enabled": {
+    "title": "Implementations CodeLens",
+    "type": "boolean",
+    "default": false,
+    "description": "Show CodeLens for implementations (can be noisy on mobile)."
+  },
+  "java.referencesCodeLens.enabled": {
+    "title": "References CodeLens",
+    "type": "boolean",
+    "default": false,
+    "description": "Show CodeLens for reference counts."
+  },
+  "java.server.launchMode": {
+    "title": "Server Launch Mode",
+    "type": "select",
+    "default": "Standard",
+    "enum": ["Standard", "LightWeight"],
+    "description": "Standard loads full project model; LightWeight is faster but limited."
+  },
+  "java.jdt.ls.lombokSupport.enabled": {
+    "title": "Lombok Support",
+    "type": "boolean",
+    "default": true,
+    "description": "Enable Lombok annotation support when lombok.jar is present."
+  },
+  "java.trace.server": {
+    "title": "Trace Server",
+    "type": "select",
+    "default": "off",
+    "enum": ["off", "messages", "verbose"],
+    "description": "LSP message tracing for debugging the Java language server."
+  }
+}
