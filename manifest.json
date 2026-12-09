@@ -2,7 +2,7 @@
   "id": "language-support.java",
   "name": "Java",
   "description": "Full Java language support via Eclipse JDT Language Server — IntelliSense, diagnostics, navigation, refactoring, formatting, and inlay hints (VS Code–style).",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "category": "Language Support",
   "tags": ["java", "jdtls", "jvm", "intellisense", "lsp"],
   "activates": ["java"],
@@ -29,6 +29,26 @@
       }
     ],
     "commands": [
+      {
+        "id": "java.lspActions",
+        "title": "Java: Language Server Actions",
+        "icon": "code"
+      },
+      {
+        "id": "java.startServer",
+        "title": "Java: Start Language Server",
+        "icon": "play"
+      },
+      {
+        "id": "java.stopServer",
+        "title": "Java: Stop Language Server",
+        "icon": "debug-stop"
+      },
+      {
+        "id": "java.restartServer",
+        "title": "Java: Restart Language Server",
+        "icon": "refresh"
+      },
       {
         "id": "java.restartLanguageServer",
         "title": "Java: Restart Language Server",

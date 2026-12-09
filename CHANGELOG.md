@@ -2,7 +2,8 @@
 
 All notable changes to **Language Support Java** are documented in this file.
 
-
+## [1.0.3]
+- Lsp updated , Added : Status bar options
 ## [1.0.1]
 - README.md Updated
 ## [1.0.0]

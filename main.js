@@ -356,33 +356,199 @@ export function activate(context) {
     console.log('≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡ Java (JDT LS) ≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡');
     window.showInformationMessage('Java Extension active — Eclipse JDT Language Server.');
 
-    lsp.registerServer(['java'], buildServerConfig());
+    const registerJavaLsp = () => lsp.registerServer(['java'], buildServerConfig());
 
-    context.subscriptions.push({
-        dispose: () => lsp.unregisterServer(['java']),
+    const lspDisposable = registerJavaLsp();
+    if (lspDisposable && typeof lspDisposable.dispose === 'function') {
+        context.subscriptions.push(lspDisposable);
+    } else {
+        context.subscriptions.push({
+            dispose: () => lsp.unregisterServer(['java']),
+        });
+    }
+
+    const statusBar = window.statusBar?.registerItem?.({
+        id: 'java-lsp-status',
+        alignment: 'right',
+        priority: 90,
+        icon: 'code',
+        label: '{Java}',
+        when: "activeTabType == 'code' && editorLangId == 'java'",
+        tooltip: 'Java Language Server (JDT LS)',
+        command: 'java.lspActions',
     });
+    if (statusBar) context.subscriptions.push(statusBar);
 
-    // Restart language server
-    context.subscriptions.push(
-        commands.registerCommand('java.restartLanguageServer', async () => {
+    const updateStatus = (label, options) => {
+        statusBar?.update?.({
+            label: options?.rawLabel ? label : `{Java} ${label}`.trim(),
+            icon: options?.icon !== undefined ? options.icon : 'code',
+            spin: options?.spin ?? false,
+            color: options?.color,
+            tooltip: options?.tooltip ?? 'Java Language Server (JDT LS)',
+        });
+    };
+
+    const onLspStatusChanged = (ev) => {
+        const detail = ev?.detail;
+        if (!detail || detail.languageId !== 'java') return;
+        if (detail.state === 'starting') {
+            updateStatus('Starting…', {
+                icon: 'sync',
+                spin: true,
+                tooltip: 'Starting Java Language Server…',
+            });
+        } else if (detail.state === 'stopped') {
+            updateStatus('Off', {
+                icon: 'debug-stop',
+                spin: false,
+                tooltip: 'Java Language Server Stopped (Click for options)',
+            });
+        } else if (detail.state === 'error') {
+            updateStatus('Error', {
+                icon: 'error',
+                spin: false,
+                color: 'var(--ms-error, #f14c4c)',
+                tooltip: detail.detail || 'Java Language Server Error',
+            });
+        } else {
+            updateStatus('{Java}', {
+                rawLabel: true,
+                icon: 'code',
+                spin: false,
+                tooltip: detail.detail || 'Java Language Server Ready',
+            });
+        }
+    };
+
+    if (typeof globalThis.window !== 'undefined' && typeof globalThis.window.addEventListener === 'function') {
+        globalThis.window.addEventListener('ms-lsp-status-changed', onLspStatusChanged);
+        context.subscriptions.push({
+            dispose: () => globalThis.window.removeEventListener('ms-lsp-status-changed', onLspStatusChanged),
+        });
+    }
+
+    const startServer = async () => {
+        updateStatus('Starting…', { icon: 'sync', spin: true });
+        try {
+            const reg = registerJavaLsp();
+            if (reg && typeof reg.dispose === 'function') context.subscriptions.push(reg);
+            await lsp.startServer?.('java');
             try {
-                lsp.stopServer('java');
-                await lsp.startServer('java');
-                window.showInformationMessage('Java language server restarted.');
-            } catch (e) {
-                window.showErrorMessage(
-                    `Failed to restart Java LS: ${e?.message || e}`,
+                globalThis.window?.dispatchEvent?.(
+                    new CustomEvent('ms-lsp-start', { detail: { langs: ['java'] } }),
                 );
-            }
-        }),
-    );
+            } catch {}
+            updateStatus('{Java}', { rawLabel: true, icon: 'code', spin: false });
+            window.showInformationMessage('Java language server starting…');
+        } catch (e) {
+            updateStatus('Error', {
+                icon: 'error',
+                spin: false,
+                color: 'var(--ms-error, #f14c4c)',
+                tooltip: e?.message || 'Failed to start Java LS',
+            });
+            window.showErrorMessage(`Failed to start Java LS: ${e?.message || e}`);
+        }
+    };
 
-    // Clean JDT workspace cache (forces re-import)
+    const stopServer = () => {
+        try {
+            lsp.stopServer?.('java');
+        } catch {}
+        try {
+            globalThis.window?.dispatchEvent?.(
+                new CustomEvent('ms-lsp-stop', { detail: { langs: ['java'] } }),
+            );
+        } catch {}
+        updateStatus('Off', { icon: 'debug-stop', spin: false });
+        window.showInformationMessage('Java language server stopped.');
+    };
+
+    const restartServer = async () => {
+        updateStatus('Starting…', { icon: 'sync', spin: true });
+        try {
+            try {
+                lsp.stopServer?.('java');
+                lsp.unregisterServer?.(['java']);
+            } catch {}
+            const reg = registerJavaLsp();
+            if (reg && typeof reg.dispose === 'function') context.subscriptions.push(reg);
+            await lsp.startServer?.('java');
+            try {
+                globalThis.window?.dispatchEvent?.(
+                    new CustomEvent('ms-lsp-restart', { detail: { langs: ['java'] } }),
+                );
+            } catch {}
+            updateStatus('{Java}', { rawLabel: true, icon: 'code', spin: false });
+            window.showInformationMessage('Java language server restarted.');
+        } catch (e) {
+            updateStatus('Error', {
+                icon: 'error',
+                spin: false,
+                color: 'var(--ms-error, #f14c4c)',
+                tooltip: e?.message || 'Failed to restart Java LS',
+            });
+            window.showErrorMessage(`Failed to restart Java LS: ${e?.message || e}`);
+        }
+    };
+
     context.subscriptions.push(
+        commands.registerCommand('java.startServer', startServer),
+        commands.registerCommand('java.stopServer', stopServer),
+        commands.registerCommand('java.restartServer', restartServer),
+        commands.registerCommand('java.restartLanguageServer', restartServer),
+        commands.registerCommand('java.lspActions', async () => {
+            const picked = await window.showQuickPick?.(
+                [
+                    {
+                        id: 'restart',
+                        label: 'Restart Java Server',
+                        leftIcon: 'refresh',
+                        description: 'Restart Eclipse JDT language server',
+                    },
+                    {
+                        id: 'start',
+                        label: 'Start Java Server',
+                        leftIcon: 'play',
+                        description: 'Start or resume Java language server',
+                    },
+                    {
+                        id: 'stop',
+                        label: 'Stop Java Server',
+                        leftIcon: 'debug-stop',
+                        description: 'Stop active Java language server',
+                    },
+                    {
+                        id: 'clean',
+                        label: 'Clean Workspace Cache',
+                        leftIcon: 'trash',
+                        description: 'Stop server & reset JDT LS workspace cache',
+                    },
+                    {
+                        id: 'log',
+                        label: 'Open Server Log Info',
+                        leftIcon: 'output',
+                        description: 'See Output → “LSP: Java”',
+                    },
+                ],
+                { placeHolder: 'Java Language Server (JDT LS)' },
+            );
+            if (!picked) return;
+            const cmdMap = {
+                restart: 'java.restartServer',
+                start: 'java.startServer',
+                stop: 'java.stopServer',
+                clean: 'java.cleanWorkspace',
+                log: 'java.openServerLog',
+            };
+            const cmdId = cmdMap[picked.id];
+            if (cmdId) void commands.executeCommand(cmdId);
+        }),
         commands.registerCommand('java.cleanWorkspace', async () => {
             try {
-                lsp.stopServer('java');
-                // Best-effort wipe via a one-shot shell is left to the user if tasks API unavailable
+                lsp.stopServer?.('java');
+                updateStatus('Off', { icon: 'debug-stop', spin: false });
                 window.showInformationMessage(
                     'Java LS stopped. Delete ~/.cache/jdtls-workspace and reopen a .java file to re-import.',
                 );
@@ -390,9 +556,6 @@ export function activate(context) {
                 window.showErrorMessage(`Clean workspace failed: ${e?.message || e}`);
             }
         }),
-    );
-
-    context.subscriptions.push(
         commands.registerCommand('java.openServerLog', () => {
             window.showInformationMessage(
                 'See Output → “LSP: Java”. Set java.trace.server to messages/verbose for more detail.',
